@@ -6,7 +6,8 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+    options.Filters.Add<ECommerce.API.Filters.ConcurrencyConflictFilter>());
 
 builder.Services.AddInfrastructure(
     builder.Configuration);
