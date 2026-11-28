@@ -24,7 +24,11 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .IsRequired()
             .HasPrecision(18, 2);
 
+        builder.ToTable("Products", table => table.HasCheckConstraint(
+            "CK_Products_StockQuantity_NonNegative", "[StockQuantity] >= 0"));
+
         builder.Property(x => x.StockQuantity)
+            .IsConcurrencyToken()
             .IsRequired();
 
         builder.Property(x => x.IsActive)
