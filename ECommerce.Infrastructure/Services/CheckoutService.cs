@@ -148,8 +148,7 @@ public sealed class CheckoutService : ICheckoutService
         {
             await transaction.RollbackAsync(ct);
 
-            throw new ArgumentException(
-                "This voucher has already been used. Please refresh your cart and try again.");
+            throw;
         }
     }
 
