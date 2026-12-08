@@ -14,7 +14,13 @@ public class Product
 
     public decimal Price { get; set; }
 
-    public int StockQuantity { get; set; }
+    private int _stockQuantity;
+
+    public int StockQuantity
+    {
+        get => _stockQuantity;
+        set => _stockQuantity = value >= 0 ? value : throw new ArgumentException("Stock quantity cannot be negative.");
+    }
 
     public bool IsActive { get; set; }
 
@@ -41,6 +47,9 @@ public class Product
     {
         if (quantity <= 0)
             throw new ArgumentException("Quantity must be greater than zero.");
+
+        if (quantity > int.MaxValue - StockQuantity)
+            throw new ArgumentException("Stock quantity exceeds the supported maximum.");
 
         StockQuantity += quantity;
     }
