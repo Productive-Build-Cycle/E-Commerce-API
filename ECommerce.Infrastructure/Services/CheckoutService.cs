@@ -2,7 +2,6 @@ using ECommerce.Application.DTOs.Orders;
 using ECommerce.Application.Interfaces.Repositories;
 using ECommerce.Application.Interfaces.Services;
 using ECommerce.Domain.Entities;
-using ECommerce.Domain.Enums;
 using ECommerce.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -29,6 +28,8 @@ public sealed class CheckoutService : ICheckoutService
         CheckoutRequest request,
         CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(request);
+
         await using var transaction =
             await _context.Database.BeginTransactionAsync(ct);
 
@@ -43,7 +44,8 @@ public sealed class CheckoutService : ICheckoutService
             if (cart is null || cart.Items.Count == 0)
                 throw new ArgumentException("Your shopping cart is empty.");
 
-            // Validate products and stock.
+            // Validate the cart against the current tracked product data. Stock is checked here
+            // even though it was checked when the item was added to the cart.
             foreach (var item in cart.Items)
             {
                 var product = item.Product;
@@ -57,8 +59,18 @@ public sealed class CheckoutService : ICheckoutService
                         $"Product with ID {item.ProductId} is not available.");
                 }
 
-                if (item.Quantity <= 0 ||
-                    item.Quantity > product.StockQuantity)
+                if (item.Quantity <= 0)
+                {
+                    throw new ArgumentException("Cart item quantity must be greater than zero.");
+                }
+
+                if (product.Price <= 0)
+                {
+                    throw new ArgumentException(
+                        $"Product with ID {item.ProductId} has an invalid price.");
+                }
+
+                if (item.Quantity > product.StockQuantity)
                 {
                     throw new ArgumentException(
                         $"Insufficient stock for product {product.Name}.");
@@ -66,8 +78,8 @@ public sealed class CheckoutService : ICheckoutService
             }
 
             // Calculate subtotal using current database prices.
-            var subtotal = cart.Items.Sum(item =>
-                item.Product.Price * item.Quantity);
+            var subtotal = RoundMoney(cart.Items.Sum(item =>
+                item.Product.Price * item.Quantity));
 
             if (subtotal <= 0)
                 throw new ArgumentException("Order subtotal must be greater than zero.");
@@ -91,49 +103,34 @@ public sealed class CheckoutService : ICheckoutService
                     ct);
             }
 
-            var finalTotal = subtotal - discountAmount;
+            if (discountAmount < 0 || discountAmount > subtotal)
+                throw new ArgumentException("Discount amount is invalid.");
 
-            if (finalTotal < 0)
-                throw new ArgumentException("Order total cannot be negative.");
+            var orderItems = cart.Items
+                .Select(item => OrderItem.FromProduct(item.Product, item.Quantity))
+                .ToList();
 
             // Create order with historical product information.
-            var order = new Order
-            {
-                UserId = userId,
-                Status = OrderStatus.Pending,
-                Subtotal = subtotal,
-                DiscountAmount = discountAmount,
-                FinalTotal = finalTotal,
-
-                Items = cart.Items.Select(item => new OrderItem
-                {
-                    ProductId = item.ProductId,
-                    ProductName = item.Product.Name,
-                    UnitPrice = item.Product.Price,
-                    Quantity = item.Quantity
-                }).ToList()
-            };
+            var order = Order.Place(userId, orderItems, discountAmount);
 
             _context.Orders.Add(order);
 
             // Decrease product stock.
             foreach (var item in cart.Items)
             {
-                item.Product.StockQuantity -= item.Quantity;
+                item.Product.ReserveStock(item.Quantity);
             }
-
-            // Clear cart after successful order creation.
-            _context.CartItems.RemoveRange(cart.Items);
-
-            await _context.SaveChangesAsync(ct);
 
             if (voucher is not null)
             {
                 voucher.IsUsed = true;
                 voucher.UsedAtUtc = DateTime.UtcNow;
-
-                await _context.SaveChangesAsync(ct);
             }
+
+            // Persist the order, stock change, voucher consumption, and cart cleanup together.
+            _context.CartItems.RemoveRange(cart.Items);
+
+            await _context.SaveChangesAsync(ct);
 
             await transaction.CommitAsync(ct);
 
@@ -154,4 +151,7 @@ public sealed class CheckoutService : ICheckoutService
 
     private static string NormalizeCode(string code) =>
         code.Trim().ToUpperInvariant();
+
+    private static decimal RoundMoney(decimal amount) =>
+        decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
 }
