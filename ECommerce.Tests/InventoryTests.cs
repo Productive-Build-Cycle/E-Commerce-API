@@ -1,6 +1,7 @@
 using ECommerce.Application.DTOs.Cart;
 using ECommerce.Application.DTOs.Orders;
 using ECommerce.Domain.Entities;
+using ECommerce.Domain.Enums;
 using ECommerce.Infrastructure.Persistence;
 using ECommerce.Infrastructure.Repositories;
 using ECommerce.Infrastructure.Services;
@@ -100,12 +101,75 @@ public sealed class InventoryTests : IDisposable
     }
 
     [Fact]
+    public async Task CheckoutCreatesHistoricalOrderAndConsumesValidatedVoucherAtomically()
+    {
+        await Add(2);
+
+        using (var setup = Open())
+        {
+            setup.UserVouchers.Add(new UserVoucher
+            {
+                UserId = _userId,
+                Code = "WELCOME",
+                Type = DiscountType.Percentage,
+                Value = 25m,
+                StartDate = DateTime.UtcNow.AddDays(-1),
+                EndDate = DateTime.UtcNow.AddDays(1),
+                MinimumOrderAmount = 0m,
+                MaximumDiscountAmount = 100m,
+                IsActive = true
+            });
+            await setup.SaveChangesAsync();
+        }
+
+        CheckoutResponse result;
+        using (var db = Open())
+            result = await Checkout(db).CheckoutAsync(_userId, new() { DiscountCode = " welcome " });
+
+        Assert.Equal(20m, result.Subtotal);
+        Assert.Equal(5m, result.DiscountAmount);
+        Assert.Equal(15m, result.FinalTotal);
+        Assert.Equal("Pending", result.Status);
+
+        using var verify = Open();
+        var order = await verify.Orders.Include(x => x.Items).SingleAsync();
+        var item = Assert.Single(order.Items);
+        Assert.Equal(_productId, item.ProductId);
+        Assert.Equal("Product", item.ProductName);
+        Assert.Equal(10m, item.UnitPrice);
+        Assert.Equal(2, item.Quantity);
+        Assert.True((await verify.UserVouchers.SingleAsync()).IsUsed);
+        Assert.Equal(1, (await verify.Products.SingleAsync()).StockQuantity);
+        Assert.Empty(await verify.CartItems.ToListAsync());
+    }
+
+    [Fact]
     public async Task CheckoutRechecksStockAfterCartWasFilled()
     {
         await Add(3);
         using (var admin = Open()) await Products(admin).UpdateStockAsync(_productId, 2);
         using (var db = Open()) await Assert.ThrowsAsync<ArgumentException>(() => Checkout(db).CheckoutAsync(_userId, new()));
         await AssertUnchangedAfterFailure(2);
+    }
+
+    [Fact]
+    public async Task CheckoutRejectsAnInvalidCurrentProductPriceWithoutChangingState()
+    {
+        await Add(1);
+        using (var admin = Open())
+        {
+            var product = await admin.Products.SingleAsync();
+            product.Price = 0m;
+            await admin.SaveChangesAsync();
+        }
+
+        using (var db = Open())
+            await Assert.ThrowsAsync<ArgumentException>(() => Checkout(db).CheckoutAsync(_userId, new()));
+
+        using var verify = Open();
+        Assert.Equal(3, (await verify.Products.SingleAsync()).StockQuantity);
+        Assert.Single(await verify.CartItems.ToListAsync());
+        Assert.Empty(await verify.Orders.ToListAsync());
     }
 
     [Fact]
