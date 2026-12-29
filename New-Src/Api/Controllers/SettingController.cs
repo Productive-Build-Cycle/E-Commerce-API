@@ -1,4 +1,4 @@
-﻿using Api.Attributes;
+using Api.Attributes;
 using Application.Features.SettingFeatures.Commands;
 using Application.Features.SettingFeatures.Queries;
 using MediatR;
@@ -14,6 +14,9 @@ public class SettingController(IMediator mediator) : BaseController(mediator)
 
 
     [HttpPost, AutoPermission]
-    public Task<IActionResult> Update([FromBody] UpdateSettingCommand command) => Sender(command);
+    public Task<IActionResult> Add([FromBody] AddSettingCommand command) => Sender(command);
 
+
+    [HttpPost, AutoPermission]
+    public Task<IActionResult> Update([FromBody] UpdateSettingCommand command) => Sender(command);
 }
