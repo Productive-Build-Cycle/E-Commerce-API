@@ -8,6 +8,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Compile Remove="Persistence\Repositories\**" />
+	  <EmbeddedResource Remove="Persistence\Repositories\**" />
+	  <None Remove="Persistence\Repositories\**" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="IPE.SmsIr" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design">
 			<PrivateAssets>all</PrivateAssets>
@@ -30,7 +36,6 @@
 
 	<ItemGroup>
 	  <Folder Include="Migrations\" />
-	  <Folder Include="Persistence\Repositories\" />
 	</ItemGroup>
 
 </Project>

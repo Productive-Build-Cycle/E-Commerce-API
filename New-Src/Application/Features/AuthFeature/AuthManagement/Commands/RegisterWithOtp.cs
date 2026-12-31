@@ -1,4 +1,4 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 using Application.Common.Interfaces.ExternalServices;
 using Application.Common.Interfaces.Generals;
 using Application.Common.Models;
@@ -25,8 +25,8 @@ public class RegisterWithOtpCommand : IBaseRequest
 }
 
 internal class RegisterWithOtpHandler(
-    IApplicationDbContext context,
-    ISmsService smsService) : IBaseHandler<RegisterWithOtpCommand>
+    //ISmsService smsService,
+    IApplicationDbContext context) : IBaseHandler<RegisterWithOtpCommand>
 {
     public async Task<ApiResult> Handle(RegisterWithOtpCommand request, CancellationToken cancellationToken)
     {

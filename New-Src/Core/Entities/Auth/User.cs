@@ -1,5 +1,6 @@
-﻿using Core.Enums;
+using Core.Enums;
 using Core.Entities.Auth.Relation;
+using Core.Entities.Organ;
 
 namespace Core.Entities.Auth;
 
@@ -38,6 +39,7 @@ public class User : BaseEntityWithDate<long>
     public ICollection<UserRole> UserRoles { get; set; } = [];
     public ICollection<Session> Sessions { get; set; } = [];
     public ICollection<UserClaim> Claims { get; set; } = [];
+    public ICollection<OrganizationMember> Organizations { get; set; }
 
     #endregion
 }

@@ -1,4 +1,4 @@
-﻿using Core.Const;
+using Core.Const;
 using System.ComponentModel.DataAnnotations;
 
 namespace Utils.CustomAttributes;
@@ -12,7 +12,7 @@ public class RangeFaAttribute(double minimum, double maximum) : RangeAttribute(m
 [AttributeUsage(AttributeTargets.Parameter)]
 public class NumberRangeFaAttribute(double minimum, double maximum) : ValidationAttribute
 {
-    public override bool IsValid(object? value)
+    public override bool IsValid(object value)
     {
         return value is null || value.ToString()?.Length >= minimum && value.ToString()?.Length <= maximum;
     }

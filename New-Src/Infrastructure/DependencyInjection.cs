@@ -1,4 +1,4 @@
-﻿using Application.Common.Interfaces.ExternalServices;
+using Application.Common.Interfaces.ExternalServices;
 using Application.Common.Interfaces;
 using Infrastructure.ExternalService.SmsService;
 using Infrastructure.Persistence;
@@ -36,7 +36,9 @@ public static class DependencyInjection
         // DbContext
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<MyContext>());
         services.AddScoped<IAuthorizationHandler, DynamicPermissionHandler>();
-
+        services.AddScoped<IAuthorizationHandler, OrganizationScopeHandler>();
+        services.AddSingleton<IAuthorizationPolicyProvider, OrganizationScopePolicyProvider>();
+        
         services.AddTransient<ISmsService, SmsIrService>();
         return services;
     }
@@ -49,5 +51,6 @@ public static class DependencyInjection
 
         await context.Database.MigrateAsync();
         await DefaultDataSeeder.SeedAsync(context);
+        await ServiceDataSeeder.SeedAsync(context);
     }
 }

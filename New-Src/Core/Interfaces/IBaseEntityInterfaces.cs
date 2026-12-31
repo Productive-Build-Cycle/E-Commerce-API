@@ -18,3 +18,8 @@ public interface IUpdateDate
     public DateTime LastUpdateDate { get; set; }
 }
 public interface IBaseEntityWithDate<T> : ICreateDate, IBaseEntity<T>;
+
+/// <summary>
+/// Marker/contract for auditable entities tracking creation and last update timestamps.
+/// </summary>
+public interface IAuditableEntity : ICreateDate, IUpdateDate;

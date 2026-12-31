@@ -1,7 +1,8 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 using Core.Entities;
 using Core.Entities.Auth;
 using Core.Entities.Auth.Relation;
+using Core.Entities.Organ;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -38,6 +39,13 @@ public class MyContext : DbContext, IApplicationDbContext
     #region Base
 
     public DbSet<Setting> Settings => Set<Setting>();
+
+    #endregion
+
+    #region Organization
+
+    public DbSet<Organization> Organizations => Set<Organization>();
+    public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
 
     #endregion
 

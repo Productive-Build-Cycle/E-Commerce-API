@@ -1,19 +1,32 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Core.Enums;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Api.Attributes;
 
-public class AutoPermissionAttribute : AuthorizeAttribute
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
+public class AutoPermissionAttribute : Attribute, IAuthorizeData
 {
     public const string PolicyName = "DynamicPermission";
 
-    public AutoPermissionAttribute(bool allRoles = false)
+    public string? Policy { get; set; }
+    public string? Roles { get; set; }
+    public string? AuthenticationSchemes { get; set; } = "Bearer";
+
+    public AutoPermissionAttribute()
     {
-        AuthenticationSchemes = "Bearer";
+        Policy = PolicyName;
+    }
+
+    public AutoPermissionAttribute(bool allRoles)
+    {
         if (!allRoles)
             Policy = PolicyName;
     }
-    public override bool Match(object? obj)
+
+    public AutoPermissionAttribute(params OrganizationType[] allowedOrgTypes)
     {
-        return base.Match(obj);
+        Policy = allowedOrgTypes is { Length: > 0 }
+            ? $"{PolicyName},OrgScope:{string.Join("|", allowedOrgTypes)}"
+            : PolicyName;
     }
 }

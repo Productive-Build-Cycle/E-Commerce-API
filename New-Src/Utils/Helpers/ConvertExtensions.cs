@@ -8,7 +8,7 @@ public static class ConvertExtensions
     /// <summary>
     /// تبدیل string به نوع مورد نظر
     /// </summary>
-    public static T? ConvertTo<T>(this string value)
+    public static T ConvertTo<T>(this string value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return default;

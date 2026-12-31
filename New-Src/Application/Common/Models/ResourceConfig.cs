@@ -4,5 +4,5 @@ namespace Application.Common.Models;
 
 public static class ResourceConfig
 {
-    public static ResourceSet? ResourcesFa { get; set; }
+    public static ResourceSet ResourcesFa { get; set; }
 }

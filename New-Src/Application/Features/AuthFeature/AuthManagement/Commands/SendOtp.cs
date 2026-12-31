@@ -1,4 +1,4 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 using Application.Common.Interfaces.ExternalServices;
 using Application.Common.Interfaces.Generals;
 using Application.Common.Models;
@@ -15,7 +15,7 @@ public class SendOtpCommand : IBaseRequest
     public string PhoneNumber { get; set; }
 }
 
-internal class SendOtpHandler(IApplicationDbContext context, ISmsService smsService) : IBaseHandler<SendOtpCommand>
+internal class SendOtpHandler(IApplicationDbContext context/*, ISmsService smsService*/) : IBaseHandler<SendOtpCommand>
 {
     public async Task<ApiResult> Handle(SendOtpCommand request, CancellationToken cancellationToken)
     {

@@ -1,9 +1,9 @@
-﻿namespace Application.Common.Models.Pagination;
+namespace Application.Common.Models.Pagination;
 
 /// <summary>
 /// نتیجه صفحه‌بندی شده برای Cursor-Based Pagination
 /// </summary>
-public class CursorPaginatedList<T, TKey>(List<T> items, TKey? lastId, object? lastSortValue, int pageSize, bool hasMore) where TKey : struct
+public class CursorPaginatedList<T, TKey>(List<T> items, TKey? lastId, object lastSortValue, int pageSize, bool hasMore) where TKey : struct
 {
     public List<T> Items { get; set; } = items;
 

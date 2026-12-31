@@ -88,9 +88,25 @@ services.AddSwaggerGen(c =>
     };
 
     c.AddSecurityDefinition(jwtSecurityScheme.Reference.Id, jwtSecurityScheme);
+
+    var orgHeaderScheme = new OpenApiSecurityScheme
+    {
+        Name = "X-Organization-Id",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Description = "Active Organization ID (e.g., 1)",
+        Reference = new OpenApiReference
+        {
+            Id = "OrganizationId",
+            Type = ReferenceType.SecurityScheme
+        }
+    };
+
+    c.AddSecurityDefinition(orgHeaderScheme.Reference.Id, orgHeaderScheme);
     c.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
-        { jwtSecurityScheme, Array.Empty<string>() }
+        { jwtSecurityScheme, Array.Empty<string>() },
+        { orgHeaderScheme, Array.Empty<string>() }
     });
 
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "AuroraBase API", Version = "v1.0" });

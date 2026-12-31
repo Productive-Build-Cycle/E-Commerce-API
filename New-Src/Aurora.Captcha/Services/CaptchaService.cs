@@ -1,4 +1,4 @@
-﻿using Aurora.Cache.Helpers;
+using Aurora.Cache.Helpers;
 using Aurora.Cache.Services;
 using Aurora.Captcha.Helpers;
 using Aurora.Captcha.Models;
@@ -54,7 +54,7 @@ public class CaptchaService(ICacheService cacheService) : ICaptchaService
                 ExpiresInSeconds = (int)expiration.TotalSeconds
             };
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             //logger.LogError("Error generating captcha", ex);
             throw;
@@ -130,7 +130,7 @@ public class CaptchaService(ICacheService cacheService) : ICaptchaService
                     captchaData.RemainingAttempts);
             }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             //logger.LogError("Error validating captcha: {CaptchaId}", captchaId, ex);
             throw;
@@ -149,7 +149,7 @@ public class CaptchaService(ICacheService cacheService) : ICaptchaService
 
             //logger.LogInfo("Captcha removed: {CaptchaId}", captchaId);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             //logger.LogError("Error removing captcha: {CaptchaId}", captchaId, ex);
             throw;
@@ -198,7 +198,7 @@ public class CaptchaService(ICacheService cacheService) : ICaptchaService
                 ExpiresInSeconds = (int)expiration.TotalSeconds
             };
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             //logger.LogError("Error regenerating captcha: {CaptchaId}", captchaId, ex);
             throw;

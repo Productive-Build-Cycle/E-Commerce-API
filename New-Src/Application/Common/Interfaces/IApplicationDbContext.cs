@@ -1,6 +1,7 @@
 using Core.Entities;
 using Core.Entities.Auth;
 using Core.Entities.Auth.Relation;
+using Core.Entities.Organ;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -25,6 +26,10 @@ public interface IApplicationDbContext
 
     // Base
     DbSet<Setting> Settings { get; }
+
+    // Organization
+    DbSet<Organization> Organizations { get; }
+    DbSet<OrganizationMember> OrganizationMembers { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
