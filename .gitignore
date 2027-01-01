@@ -70,3 +70,5 @@ publish/
 # Temporary files
 *.tmp
 *.temp
+/.ai
+/AURORA_MODULES_REFERENCE.md

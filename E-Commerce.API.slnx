@@ -1,7 +1,32 @@
 <Solution>
-  <Project Path="ECommerce.API/ECommerce.API.csproj" />
-  <Project Path="ECommerce.Application/ECommerce.Application.csproj" />
-  <Project Path="ECommerce.Domain/ECommerce.Domain.csproj" />
-  <Project Path="ECommerce.Infrastructure/ECommerce.Infrastructure.csproj" />
-  <Project Path="ECommerce.Tests/ECommerce.Tests.csproj" />
+  <Folder Name="/New-Src/">
+    <Project Path="New-Src/Api/Api.csproj" />
+  </Folder>
+  <Folder Name="/New-Src/00-Utils/">
+    <Project Path="New-Src/Aurora.Cache/Aurora.Cache.csproj" />
+    <Project Path="New-Src/Aurora.Captcha/Aurora.Captcha.csproj" />
+    <Project Path="New-Src/Aurora.Jwt/Aurora.Jwt.csproj" />
+    <Project Path="New-Src/Aurora.Logger/Aurora.Logger.csproj" />
+    <Project Path="New-Src/Utils/Utils.csproj" />
+  </Folder>
+  <Folder Name="/New-Src/01-Core/">
+    <Project Path="New-Src/Core/Core.csproj" />
+  </Folder>
+  <Folder Name="/New-Src/02-Infrastructure/">
+    <Project Path="New-Src/Infrastructure/Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/New-Src/03-Application/">
+    <Project Path="New-Src/Application/Application.csproj" />
+  </Folder>
+  <Folder Name="/Old-Src/">
+    <Project Path="Old-Src/ECommerce.API/ECommerce.API.csproj" />
+    <Project Path="Old-Src/ECommerce.Application/ECommerce.Application.csproj" />
+    <Project Path="Old-Src/ECommerce.Domain/ECommerce.Domain.csproj" />
+    <Project Path="Old-Src/ECommerce.Infrastructure/ECommerce.Infrastructure.csproj" />
+    <Project Path="Old-Src/ECommerce.Tests/ECommerce.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
 </Solution>
